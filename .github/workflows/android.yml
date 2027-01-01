@@ -1,0 +1,38 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Run birthday and backup checks
+        shell: pwsh
+        run: ./tests/run.ps1
+      - name: Install Android SDK components
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"'
+      - name: Build and lint
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease :app:lintDebug
+      - name: Upload test APK and lint report
+        uses: actions/upload-artifact@v4
+        with:
+          name: suisuinian-debug
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/reports/lint-results-debug.html
+          retention-days: 7
