@@ -21,12 +21,16 @@ abstract class Ui extends Activity {
     LinearLayout shell,body;
     ScrollView scroll;
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
+    boolean compact(){
+        Configuration c=getResources().getConfiguration();
+        return c.screenWidthDp<355 || c.fontScale>1.16f;
+    }
     void colors(){
         dark=(getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES;
-        bg=dark?0xff101412:0xfff5f6f8; panel=dark?0xff1c221f:Color.WHITE;
-        fg=dark?0xffeff6f1:0xff161a18;sub=dark?0xffb3c0b9:0xff626b67;
-        green=dark?0xff87e1b2:0xff09623c;mint=dark?0xff183d2c:0xffddf4e5;
-        line=dark?0xff303934:0xffe9edeb;orange=dark?0xffffbf70:0xffa55a08;
+        bg=dark?0xff101513:0xfff4f7f5; panel=dark?0xff1b2320:Color.WHITE;
+        fg=dark?0xffeff6f1:0xff172922;sub=dark?0xffb4c2bb:0xff596c63;
+        green=dark?0xff89e0b7:0xff096444;mint=dark?0xff193e31:0xffdaf2e5;
+        line=dark?0xff36423b:0xffe5ede8;orange=dark?0xffffbf70:0xff965112;
     }
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);colors();
@@ -71,16 +75,23 @@ abstract class Ui extends Activity {
         shell.addView(scroll,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
     }
     void bar(String title,Runnable back,String action,Runnable press){
-        LinearLayout v=box(true);pad(v,10,6);shell.addView(v,0,lp(MATCH_PARENT,WRAP_CONTENT));
+        LinearLayout v=box(true);pad(v,back==null?14:5,6);shell.addView(v,0,lp(MATCH_PARENT,WRAP_CONTENT));
         if(back!=null){
             Artwork a=new Artwork(this,"返回",fg);pad(a,11,11);v.addView(a,lp(dp(48),dp(48)));click(a,back);a.setContentDescription("返回");
         }else if(title.equals("岁岁念")){
-            Artwork a=new Artwork(this,"日历",green);pad(a,4,4);v.addView(a,lp(dp(46),dp(46)));
+            ImageView a=new ImageView(this);
+            a.setBackgroundResource(R.drawable.brand);
+            a.setImageResource(R.drawable.sui_ribbon);
+            pad(a,2,2);
+            v.addView(a,lp(dp(36),dp(36)));
         }
-        TextView h=txt(title,back==null?30:21,fg,true);h.setMinHeight(dp(48));pad(h,back==null?5:2,4);weight(v,h);
+        TextView h=txt(title,back==null?27:21,fg,true);h.setMinHeight(dp(48));pad(h,back==null?7:2,4);weight(v,h);
         if(action==null)return;
         if(action.equals("添加")){
-            Artwork plus=new Artwork(this,action,green);pad(plus,9,9);v.addView(plus,lp(dp(48),dp(48)));click(plus,press);plus.setContentDescription("添加家人");
+            LinearLayout add=box(true);pad(add,4,4);
+            Artwork plus=new Artwork(this,action,dark?bg:Color.WHITE);pad(plus,7,7);
+            plus.setBackground(rounded(green,20));add.addView(plus,lp(dp(40),dp(40)));
+            v.addView(add,lp(dp(48),dp(48)));click(add,press);add.setContentDescription("添加家人");
         }else{
             TextView t=txt(action,17,green,true);t.setMinHeight(dp(48));pad(t,12,6);v.addView(t);click(t,press);
         }
@@ -90,21 +101,54 @@ abstract class Ui extends Activity {
         body.addView(v,lp(MATCH_PARENT,WRAP_CONTENT));return v;
     }
     void heading(String title){
-        TextView t=txt(title,16,sub,true);t.setPadding(dp(6),dp(21),0,dp(10));body.addView(t);
+        TextView t=txt(title,16,fg,true);t.setPadding(dp(3),dp(20),0,dp(10));
+        if(Build.VERSION.SDK_INT>=28)t.setAccessibilityHeading(true);
+        body.addView(t);
     }
     void hint(String s){TextView t=txt(s,14,sub,false);pad(t,6,9);t.setLineSpacing(dp(3),1);body.addView(t);}
     void divide(LinearLayout v){
+        divide(v,16);
+    }
+    void divide(LinearLayout v,int inset){
         if(v.getChildCount()==0)return;
         View d=new View(this);d.setBackgroundColor(line);LinearLayout.LayoutParams l=lp(MATCH_PARENT,1);
-        l.setMarginStart(dp(16));v.addView(d,l);
+        l.setMargins(dp(inset),0,dp(16),0);v.addView(d,l);
     }
     LinearLayout item(LinearLayout parent,String name,String value,Runnable press){
-        divide(parent);LinearLayout r=row(parent);pad(r,16,13);r.setMinimumHeight(dp(55));
-        TextView n=txt(name,17,fg,false);weight(r,n);
-        TextView t=txt(value,16,press==null?sub:green,false);
-        t.setMaxWidth(getResources().getDisplayMetrics().widthPixels*53/100);t.setGravity(END|CENTER_VERTICAL);r.addView(t);
-        if(press!=null){r.addView(txt("  ›",21,sub,false));click(r,press);}
+        divide(parent);LinearLayout r=row(parent);pad(r,16,12);r.setMinimumHeight(dp(54));
+        TextView n=txt(name,16,fg,false);
+        TextView t=txt(value,15,press==null?sub:green,false);
+        t.setMaxLines(2);t.setEllipsize(TextUtils.TruncateAt.END);
+        float width=dp(getResources().getConfiguration().screenWidthDp-88);
+        if(!value.isEmpty() && n.getPaint().measureText(name)+t.getPaint().measureText(value)>width){
+            LinearLayout stack=box(false);weight(r,stack);
+            stack.addView(n);space(stack,4);stack.addView(t);
+        }else{
+            weight(r,n);r.addView(t);
+        }
+        if(press!=null){chevron(r);click(r,press);}
         return r;
+    }
+    void chevron(LinearLayout parent){
+        Artwork arrow=new Artwork(this,"详情",sub);
+        arrow.setPadding(dp(6),0,0,0);parent.addView(arrow,lp(dp(21),dp(18)));
+    }
+    void detail(LinearLayout parent,String text){
+        TextView t=txt(text,14,sub,false);t.setLineSpacing(dp(4),1);
+        t.setPadding(dp(16),0,dp(16),dp(14));parent.addView(t);
+    }
+    void segments(LinearLayout parent,String[] labels,int active,java.util.function.IntConsumer select){
+        LinearLayout track=box(true);track.setBackground(rounded(bg,13));pad(track,3,3);
+        LinearLayout.LayoutParams margin=lp(MATCH_PARENT,WRAP_CONTENT);
+        margin.setMargins(dp(12),dp(12),dp(12),dp(6));parent.addView(track,margin);
+        for(int i=0;i<labels.length;i++){
+            int index=i;
+            TextView option=txt(labels[i],14,i==active?(dark?bg:Color.WHITE):sub,i==active);
+            option.setGravity(CENTER);option.setMinHeight(dp(48));pad(option,2,6);
+            option.setSelected(i==active);
+            if(i==active)option.setBackground(rounded(green,10));
+            weight(track,option);click(option,()->select.accept(index));
+        }
     }
     void button(String label,Runnable r){
         TextView t=txt(label,17,Color.WHITE,true);t.setGravity(CENTER);t.setBackground(rounded(0xff126644,24));
@@ -123,10 +167,15 @@ abstract class Ui extends Activity {
                 }
             }
         }catch(IllegalArgumentException ignored){}
-        int idx=Math.floorMod(p.name.hashCode(),4);
+        int idx=p.name.isEmpty()?0:Math.floorMod(p.name.codePointAt(0),5);
         String initial=p.name.isEmpty()?"人":p.name.substring(0,p.name.offsetByCodePoints(0,1));
-        TextView icon=txt(initial,19,dark?green:new int[]{green,0xff884747,0xff644882,0xff3d6078}[idx],true);
-        icon.setBackground(rounded(dark?mint:new int[]{mint,0xffffe7e7,0xffeee7fd,0xffdfedf8}[idx],size));
+        int[] inks=dark?new int[]{green,0xffffbeb0,0xffdac6ff,0xffb7dafa,0xffffdda0}
+                :new int[]{green,0xff9b493a,0xff654585,0xff315d81,0xff82551c};
+        int[] fills=dark?new int[]{mint,0xff4a302e,0xff3b304b,0xff233c50,0xff493923}
+                :new int[]{mint,0xffffe6dc,0xffeee7ff,0xffe0effc,0xffffefcd};
+        TextView icon=txt(initial,18,inks[idx],true);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        icon.setBackground(rounded(fills[idx],size));
         icon.setGravity(CENTER);parent.addView(icon,lp(dp(size),dp(size)));
     }
     void info(String title,String message){new AlertDialog.Builder(this).setTitle(title).setMessage(message).setPositiveButton("知道了",null).show();}
@@ -142,7 +191,11 @@ abstract class Ui extends Activity {
         t.setFilters(new InputFilter[]{new InputFilter.LengthFilter(limit)});t.setText(value);t.setSelection(t.length());return t;
     }
     void ask(String title,String value,String help,int limit,java.util.function.Consumer<String> save){
+        ask(title,value,help,limit,false,save);
+    }
+    void ask(String title,String value,String help,int limit,boolean numeric,java.util.function.Consumer<String> save){
         EditText t=input(value,"",limit);LinearLayout v=box(false);pad(v,22,5);v.addView(t);
+        if(numeric){t.setInputType(InputType.TYPE_CLASS_NUMBER);t.selectAll();}
         if(!help.isEmpty())v.addView(txt(help,14,sub,false));
         AlertDialog dia=new AlertDialog.Builder(this).setTitle(title).setView(v).setNegativeButton("取消",null).setPositiveButton("确定",null).show();
         dia.getButton(-1).setOnClickListener(x->{try{save.accept(t.getText().toString().trim());dia.dismiss();}catch(IllegalArgumentException ex){t.setError(ex.getMessage());}});

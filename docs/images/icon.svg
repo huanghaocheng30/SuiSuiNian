@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<g transform="translate(12.8 12.8) scale(.9)"><defs>
+<linearGradient id="c0" gradientUnits="userSpaceOnUse" x1="112" x2="145" y1="87" y2="166"><stop offset="0" stop-color="#034864"/><stop offset="0.36" stop-color="#01778a"/><stop offset="0.68" stop-color="#04979b"/><stop offset="1" stop-color="#02647d"/></linearGradient>
+<linearGradient id="c1" gradientUnits="userSpaceOnUse" x1="55" x2="169" y1="136" y2="14"><stop offset="0" stop-color="#46e9db"/><stop offset="0.36" stop-color="#08d9b6"/><stop offset="0.68" stop-color="#2cebbb"/><stop offset="1" stop-color="#74f3cb"/></linearGradient>
+<linearGradient id="c2" gradientUnits="userSpaceOnUse" x1="118" x2="146" y1="225" y2="149"><stop offset="0" stop-color="#007836"/><stop offset="0.36" stop-color="#009b4b"/><stop offset="0.68" stop-color="#00c75e"/><stop offset="1" stop-color="#07ceac"/></linearGradient>
+</defs>
+<path fill="url(#c0)" d="M46 123 C45 112 64 99 92 90 L101 96 C129 112 183 112 199 133 C213 151 167 166 142 166 L136 161 C113 151 48 148 46 123 Z"/>
+<path fill="url(#c1)" d="M46 123 C41 62 98 48 196 33 Q202 32 201.5 38 C199 88 182 89 101 96 C74 98 46 107 46 123 Z"/>
+<path fill="url(#c2)" d="M199 133 C209 144 214 163 203 180 C186 207 91 222 51 223 Q47 223 47 218 C47 176 68 169 136 161 C182 156 209 146 199 133 Z"/>
+</g></svg>

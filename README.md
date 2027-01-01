@@ -1,12 +1,14 @@
 <div align="center">
 
+<img src="docs/images/icon.svg" width="92" alt="岁岁念的青绿色折页图标">
+
 # 岁岁念
 
 **岁岁年年，不忘所念。**
 
 给家人记生日的 Android 小工具。公历和农历都能记，提醒跟着家人的习惯走。
 
-[下载 v0.1.1 安装包](https://github.com/huanghaocheng30/SuiSuiNian/releases/download/v0.1.1/SuiSuiNian-0.1.1.apk) · [更新记录](https://github.com/huanghaocheng30/SuiSuiNian/releases) · [反馈问题](https://github.com/huanghaocheng30/SuiSuiNian/issues)
+[下载 v0.1.4 安装包](https://github.com/huanghaocheng30/SuiSuiNian/releases/download/v0.1.4/SuiSuiNian-0.1.4.apk) · [更新记录](https://github.com/huanghaocheng30/SuiSuiNian/releases) · [反馈问题](https://github.com/huanghaocheng30/SuiSuiNian/issues)
 
 Android 8.0 及以上　·　离线使用　·　无需登录　·　[MIT](LICENSE)
 
@@ -23,13 +25,15 @@ Android 8.0 及以上　·　离线使用　·　无需登录　·　[MIT](LICEN
 ## 第一次使用
 
 1. 从 [Releases](https://github.com/huanghaocheng30/SuiSuiNian/releases/latest) 下载以 `.apk` 结尾的安装包，在手机上打开。已有旧版时直接覆盖安装，升级前建议先导出备份。
-2. 点首页右上角的「＋」，填入称呼，选择「公历转农历」「农历转公历」或「分别填写」。出生年份未知时，只记录已知的月日，补全年份后可以换算。
+2. 点首页右上角的「＋」，填入称呼，选择「填公历」「填农历」或「分别填」。出生年份未知时，只记录已知的月日，补全年份后可以换算。
 3. 选择平时过哪个生日。保存后允许读写日历，在系统日历中打开「岁岁念 · 家人生日」。
 4. 在「设置」修改默认提醒。也可以单独为某位家人设置时间。建议先用测试记录设置一次几分钟后的提醒，确认锁屏时能收到通知。
 
 ## 首页和日历各显示什么
 
 **首页每人只出现一次**，包括顶部卡片。生日当天显示「就是今天」，过后自动换成下一次。只知道一种日期时，就用那种日期。
+
+首页先显示最近的一位家人和接下来的三位，点「再看」可展开其余生日。点「待确认的生日」可查看需要补充或核对的资料。也可以在「家人」页按称呼或关系搜索。
 
 | 过生日习惯 | 两种日期都已知时的首页 | 默认提醒 |
 | --- | --- | --- |

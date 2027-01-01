@@ -43,7 +43,36 @@ public class Checks {
         ok(home(demo(LUNAR,0,12,3),"2027-12-31").first.date.equals(LocalDate.of(2029,1,17)));
         ok(homeBirthdays(Collections.emptyList(),LocalDate.now()).isEmpty());
     }
+    static void checkDateEdits() throws Exception {
+        Person p=demo(SOLAR,1971,9,24);
+        String originalId=p.id;
+        p.habit=LUNAR;p.rules="1@09:45";
+        p.overrides.put("1@2027-09-24",LocalDate.of(2027,9,23));
+        p.overrides.put("2@2027-09-06",LocalDate.of(2027,9,5));
+        p.applyDates(p.datesAfter(LUNAR,p.solar,p.lunar));
+        ok(p.overrides.size()==2 && p.mode==LUNAR);
+        ok(p.solar.show(false,true).equals("1971年9月24日"));
+        p.applyDates(p.datesAfter(BOTH,p.solar,p.lunar));
+        ok(p.overrides.size()==2 && p.mode==BOTH);
+        Person changed=p.datesAfter(BOTH,new DatePart(1971,9,25),p.lunar);
+        ok(p.solar.d==24 && p.overrides.size()==2);
+        ok(changed.overrides.size()==1 && changed.overrides.containsKey("2@2027-09-06"));
+        p.applyDates(changed);
+        ok(p.id.equals(originalId) && p.habit==LUNAR && p.rules.equals("1@09:45"));
+        ok(home(Book.copy(p),"2027-01-01").first.date.equals(LocalDate.of(2027,9,5)));
+        Person unknown=demo(LUNAR,0,8,6);
+        unknown.overrides.put("2@2027-09-06",LocalDate.of(2027,9,4));
+        unknown.applyDates(unknown.datesAfter(LUNAR,null,new DatePart(1971,8,6)));
+        ok(unknown.solar.d==24 && unknown.overrides.size()==1);
+        try{
+            unknown.datesAfter(LUNAR,null,new DatePart(1971,8,31));
+            throw new AssertionError("Invalid day accepted");
+        }catch(IllegalArgumentException expected){
+            ok(unknown.lunar.d==6 && unknown.overrides.size()==1);
+        }
+    }
     public static void main(String[] args)throws Exception {
+        checkDateEdits();
         checkHome();
         Person p=demo(SOLAR,1971,9,24);
         ok(p.lunar.m==8&&p.lunar.d==6);

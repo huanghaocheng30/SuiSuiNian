@@ -83,6 +83,25 @@ final class Birthdays {
             if(mode==SOLAR&&s!=null)lunar=toLunar(s);
             if(mode==LUNAR&&l!=null)solar=new DatePart(l.getYear(),l.getMonthValue(),l.getDayOfMonth());
         }
+        // Preview a date change before asking the user to discard any manual adjustments.
+        Person datesAfter(int newMode,DatePart newSolar,DatePart newLunar){
+            Person proposed=new Person();
+            proposed.mode=newMode;
+            proposed.solar=newSolar;
+            proposed.lunar=newLunar;
+            if(proposed.known()!=0)proposed.convert();
+            proposed.overrides.putAll(overrides);
+            if(!sameDay(solar,proposed.solar))proposed.overrides.keySet().removeIf(k->k.startsWith(SOLAR+"@"));
+            if(!sameDay(lunar,proposed.lunar))proposed.overrides.keySet().removeIf(k->k.startsWith(LUNAR+"@"));
+            return proposed;
+        }
+        static boolean sameDay(DatePart a,DatePart b){
+            return a==b || (a!=null&&b!=null&&a.m==b.m&&a.d==b.d);
+        }
+        void applyDates(Person proposed){
+            mode=proposed.mode;solar=proposed.solar;lunar=proposed.lunar;
+            overrides.clear();overrides.putAll(proposed.overrides);
+        }
         String pending(){
             if(habit==0)return "还不知道平时过哪个生日";
             if((habit&known())!=habit)return "还缺少对应的生日日期";
