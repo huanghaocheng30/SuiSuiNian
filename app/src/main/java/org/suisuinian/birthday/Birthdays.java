@@ -102,10 +102,14 @@ final class Birthdays {
             mode=proposed.mode;solar=proposed.solar;lunar=proposed.lunar;
             overrides.clear();overrides.putAll(proposed.overrides);
         }
-        String pending(){
+        boolean missingYear(){
+            return (solar==null||solar.y==0)&&(lunar==null||lunar.y==0);
+        }
+        String pending(int year){
             if(habit==0)return "还不知道平时过哪个生日";
             if((habit&known())!=habit)return "还缺少对应的生日日期";
-            if((solar==null||solar.y==0)&&(lunar==null||lunar.y==0))return "出生年份未知";
+            for(Occurrence o:occurrences(this,year))
+                if(!o.warning.isEmpty())return o.date.getYear()+"年"+o.warning+"，请向本人确认";
             return "";
         }
     }
@@ -157,6 +161,19 @@ final class Birthdays {
         String key(){return first.person.id+"/"+first.date;}
         String label(){return kinds==BOTH?"公历农历重合":first.label();}
         boolean remind(){return (kinds&first.person.mask())!=0;}
+        String nextReminder(String global,LocalDateTime now){
+            if(!remind())return "这次不提醒";
+            if(first.date.getYear()>now.getYear()+1)return "尚未进入日历同步范围";
+            for(LocalDateTime time:alerts(global)){
+                if(!time.isAfter(now))continue;
+                LocalDate date=time.toLocalDate();
+                long days=date.toEpochDay()-now.toLocalDate().toEpochDay();
+                String when=days<3?new String[]{"今天","明天","后天"}[(int)days]:
+                        (date.getYear()==now.getYear()?"":"明年 ")+md(date);
+                return when+" "+time.toLocalTime()+" 提醒";
+            }
+            return "查看提醒安排";
+        }
         String title(String template){
             return template.replace("{年龄}",first.ageText()).replace("{日期}",label())
                     .replace("{称呼}",first.person.name);

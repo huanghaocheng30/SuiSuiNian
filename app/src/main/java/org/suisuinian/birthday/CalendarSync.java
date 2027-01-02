@@ -40,6 +40,7 @@ final class CalendarSync {
     static String run(Context c){
         if(!allowed(c))return "日历未授权，无法同步";
         String result;
+        SharedPreferences.Editor status=Storage.settings(c).edit();
         try{
             Book b=Storage.load(c);
             int year=LocalDate.now().getYear();
@@ -67,12 +68,16 @@ final class CalendarSync {
             expired.addAll(existing.values());
             for(long id:expired)resolver.delete(ContentUris.withAppendedId(Events.CONTENT_URI,id),null,null);
             LocalAlerts.schedule(c,b);
-            result=year+"、"+(year+1)+" 年已同步 "+list.size()+" 条 · "+LocalDateTime.now().format(DateTimeFormatter.ofPattern("MM-dd HH:mm"));
+            LocalDateTime now=LocalDateTime.now();
+            status.putInt("syncCount",list.size()).putInt("syncYear",year)
+                .putString("syncAt",now.toString()).putBoolean("syncFailed",false);
+            result=year+"、"+(year+1)+" 年已同步 "+list.size()+" 条 · "+now.format(DateTimeFormatter.ofPattern("MM-dd HH:mm"));
         }catch(Exception ex){
+            status.putBoolean("syncFailed",true);
             Log.e("SuiSuiNian","Calendar update failed",ex);
             result="同步失败，请检查系统日历与读写权限后重试";
         }
-        Storage.settings(c).edit().putString("status",result).apply();
+        status.apply();
         return result;
     }
     static void upsert(Context c,ContentResolver resolver,long cal,Event event,Long id,Book b,String uri)throws Exception {

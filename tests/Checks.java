@@ -71,7 +71,30 @@ public class Checks {
             ok(unknown.lunar.d==6 && unknown.overrides.size()==1);
         }
     }
+    static void checkOverview(){
+        Person p=demo(SOLAR,0,1,4);
+        ok(p.missingYear()&&!p.pending(2027).isEmpty());
+        p.habit=SOLAR;
+        ok(p.pending(2027).isEmpty());
+        Event e=home(p,"2027-01-01");
+        LocalDateTime now=LocalDateTime.of(2027,1,1,10,36);
+        ok(e.nextReminder(DEFAULT_RULES,now).equals("后天 18:00 提醒"));
+        ok(e.nextReminder(DEFAULT_RULES,now.plusDays(2)).equals("今天 18:00 提醒"));
+        ok(e.nextReminder(DEFAULT_RULES,now.plusDays(2).withHour(18)).equals("明天 08:00 提醒"));
+        ok(e.nextReminder(DEFAULT_RULES,now.plusDays(3)).equals("查看提醒安排"));
+        p.rules="1@18:00,3@12:00";
+        ok(e.nextReminder(DEFAULT_RULES,now).equals("今天 12:00 提醒"));
+        p.notify=0;
+        ok(e.nextReminder(DEFAULT_RULES,now).equals("这次不提醒"));
+        Person leap=demo(SOLAR,0,2,29);
+        leap.habit=SOLAR;
+        ok(!leap.pending(2027).isEmpty());
+        leap.overrides.put("1@2027-02-28",LocalDate.of(2027,3,1));
+        ok(leap.pending(2027).isEmpty());
+        ok(!demo(SOLAR,1971,9,24).missingYear());
+    }
     public static void main(String[] args)throws Exception {
+        checkOverview();
         checkDateEdits();
         checkHome();
         Person p=demo(SOLAR,1971,9,24);
